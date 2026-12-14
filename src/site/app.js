@@ -191,6 +191,7 @@ function renderDay(rules) {
   const answer = $("day-answer");
   answer.textContent = day.active ? "Yes" : "No";
   answer.className = `answer ${day.active ? "yes" : "no"}`;
+  document.title = day.active ? "Yes, ranked is free today | Slippi ranks" : "No, ranked is not free today | Slippi ranks";
   $("day-countdown").textContent = day.active
     ? `Ends in ${duration(day.end - now)}, ${dateFmt.format(day.end)}`
     : `Starts in ${duration(day.start - now)}, ${dateFmt.format(day.start)}`;
@@ -205,6 +206,23 @@ function renderDay(rules) {
 
 function normaliseCode(text) {
   return text.trim().toUpperCase().replace("-", "#");
+}
+
+// slippi.gg's own form, since "#" would start the address's fragment.
+function slug(code) {
+  return code.toLowerCase().replace("#", "-");
+}
+
+function codeFromAddress() {
+  const value = new URLSearchParams(location.search).get("code");
+  return value ? normaliseCode(value) : null;
+}
+
+function showCodeInAddress(code) {
+  const url = new URL(location.href);
+  if (code) url.searchParams.set("code", slug(code));
+  else url.searchParams.delete("code");
+  history.replaceState(null, "", url);
 }
 
 const QUERY = `query SlippiRanks($cc: String) {
@@ -271,7 +289,7 @@ function renderPlayer(rules, user) {
     el("p", { className: "player" }, el("strong", { textContent: user.displayName || code }), " ", el("span", { className: "code", textContent: code })),
     el("p", { className: "rank" }, el("span", { className: "swatch big", style: `background:${rankColour(key)}` }), title),
     el("dl", {}, ...rows),
-    el("p", {}, el("a", { href: `https://slippi.gg/user/${code.toLowerCase().replace("#", "-")}`, textContent: "Profile on slippi.gg" })),
+    el("p", {}, el("a", { href: `https://slippi.gg/user/${slug(code)}`, textContent: "Profile on slippi.gg" })),
   );
   return key;
 }
@@ -312,19 +330,26 @@ async function main() {
     }
     input.value = code;
     localStorage.setItem(STORAGE_KEY, code);
+    showCodeInAddress(code);
     lookUp(rules, code);
   });
   $("forget").addEventListener("click", () => {
     localStorage.removeItem(STORAGE_KEY);
+    showCodeInAddress(null);
     input.value = "";
     $("me-result").replaceChildren();
     renderThresholds(rules, null);
   });
 
-  const saved = localStorage.getItem(STORAGE_KEY);
-  if (saved) {
-    input.value = saved;
-    lookUp(rules, saved);
+  // A code in the address is shown without replacing the saved one.
+  const fromAddress = codeFromAddress();
+  const start = fromAddress || localStorage.getItem(STORAGE_KEY);
+  if (start && start.includes("#")) {
+    input.value = start;
+    showCodeInAddress(start);
+    lookUp(rules, start);
+  } else if (fromAddress) {
+    showMessage("A connect code looks like ABCD#123.");
   }
 }
 
