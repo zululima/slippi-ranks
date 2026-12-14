@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Slippi ranks</title>
+  <meta name="description" content="Slippi rank thresholds, your rank and free ranked days, read live from Slippi.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header>
+    <img src="favicon.svg" alt="" width="36" height="36">
+    <div>
+      <h1>Slippi ranks</h1>
+      <p>Rank thresholds, your rank and free ranked days, read live from Slippi.</p>
+    </div>
+  </header>
+
+  <main>
+    <section aria-labelledby="day-title">
+      <h2 id="day-title">Is ranked free today?</h2>
+      <p id="day-answer" class="answer">...</p>
+      <p id="day-countdown" class="countdown"></p>
+      <h3>Next free days</h3>
+      <ol id="day-next" class="dates"></ol>
+      <p id="day-note" class="note"></p>
+    </section>
+
+    <section aria-labelledby="me-title">
+      <h2 id="me-title">Your rank</h2>
+      <form id="lookup">
+        <label for="code">Connect code</label>
+        <div class="field">
+          <input id="code" name="code" placeholder="ABCD#123" autocomplete="off" autocapitalize="characters" spellcheck="false" required>
+          <button type="submit">Look up</button>
+        </div>
+      </form>
+      <div id="me-result" aria-live="polite"></div>
+      <p class="note">The code you look up stays in this browser for your next visit. <button type="button" id="forget" class="link">Forget it</button></p>
+    </section>
+
+    <section aria-labelledby="thr-title">
+      <h2 id="thr-title">Rank thresholds</h2>
+      <table id="tiers">
+        <thead><tr><th scope="col">Tier</th><th scope="col">1</th><th scope="col">2</th><th scope="col">3</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <p id="thr-note" class="note"></p>
+    </section>
+  </main>
+
+  <footer>
+    <p id="sources">Loading rules from Slippi Launcher...</p>
+    <p>Not made by Slippi. Free-day countdown inspired by <a href="https://is.slippi.ranked.today/">is.slippi.ranked.today</a>. <a href="https://github.com/zululima/slippi-ranks">Source</a></p>
+  </footer>
+</body>
+</html>
