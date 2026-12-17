@@ -191,7 +191,7 @@ function renderDay(rules) {
   const answer = $("day-answer");
   answer.textContent = day.active ? "Yes" : "No";
   answer.className = `answer ${day.active ? "yes" : "no"}`;
-  document.title = day.active ? "Yes, ranked is free today | Slippi ranks" : "No, ranked is not free today | Slippi ranks";
+  document.title = day.active ? "Yes, ranked is free now | Slippi ranks" : "No, ranked is not free now | Slippi ranks";
   $("day-countdown").textContent = day.active
     ? `Ends in ${duration(day.end - now)}, ${dateFmt.format(day.end)}`
     : `Starts in ${duration(day.start - now)}, ${dateFmt.format(day.start)}`;
