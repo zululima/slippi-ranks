@@ -3,57 +3,52 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Slippi ranks</title>
-  <meta name="description" content="Slippi rank thresholds, your rank and free ranked days, read live from Slippi.">
+  <title>Is Slippi ranked free now?</title>
+  <meta name="description" content="Whether Slippi ranked is free now, your rank by connect code and the rank thresholds, read live from Slippi.">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
   <script src="app.js" defer></script>
 </head>
 <body>
-  <header>
-    <img src="favicon.svg" alt="" width="36" height="36">
-    <div>
-      <h1>Slippi ranks</h1>
-      <p>Rank thresholds, your rank and free ranked days, read live from Slippi.</p>
-    </div>
-  </header>
-
   <main>
-    <section aria-labelledby="day-title">
-      <h2 id="day-title">Is ranked free now?</h2>
-      <p id="day-answer" class="answer">...</p>
-      <p id="day-countdown" class="countdown"></p>
-      <h3>Next free days</h3>
-      <ol id="day-next" class="dates"></ol>
-      <p id="day-note" class="note"></p>
-    </section>
+    <header>
+      <p class="kicker">is slippi ranked free now?</p>
+      <h1 id="day-answer">...</h1>
+      <p id="day-countdown" class="timer">
+        <noscript>Slippi ranked is free for everyone every fourth day. To see whether it is free now, turn on JavaScript.</noscript>
+      </p>
+    </header>
 
-    <section aria-labelledby="me-title">
-      <h2 id="me-title">Your rank</h2>
-      <form id="lookup">
-        <label for="code">Connect code</label>
-        <div class="field">
-          <input id="code" name="code" placeholder="ABCD#123" autocomplete="off" autocapitalize="characters" spellcheck="false" required>
-          <button type="submit">Look up</button>
-        </div>
-      </form>
-      <div id="me-result" aria-live="polite"></div>
-      <p class="note">A code you look up stays in this browser for your next visit, and the address bar becomes a link to its rank. <button type="button" id="forget" class="link">Forget it</button></p>
-    </section>
+    <div class="faq">
+      <section aria-labelledby="day-title">
+        <h2 id="day-title" class="question">when?</h2>
+        <ul id="day-next"></ul>
+        <p id="day-note" class="note"></p>
+      </section>
 
-    <section aria-labelledby="thr-title">
-      <h2 id="thr-title">Rank thresholds</h2>
-      <table id="tiers">
-        <thead><tr><th scope="col">Tier</th><th scope="col">1</th><th scope="col">2</th><th scope="col">3</th></tr></thead>
-        <tbody></tbody>
-      </table>
-      <p id="thr-note" class="note"></p>
-    </section>
+      <section aria-labelledby="me-title">
+        <h2 id="me-title" class="question">your rank?</h2>
+        <form id="lookup">
+          <input id="code" name="code" aria-label="Connect code" placeholder="ABCD#123" autocomplete="off" autocapitalize="characters" spellcheck="false" required>
+          <button type="submit">look up</button>
+        </form>
+        <div id="me-result" aria-live="polite"></div>
+        <p class="note">a code you look up stays in this browser, and the address bar becomes a link to its rank. <button type="button" id="forget" class="link">forget it</button></p>
+      </section>
+
+      <section aria-labelledby="thr-title">
+        <h2 id="thr-title" class="question">ranks?</h2>
+        <table id="tiers">
+          <thead><tr><th scope="col">tier</th><th scope="col">1</th><th scope="col">2</th><th scope="col">3</th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <p id="thr-note" class="note"></p>
+      </section>
+    </div>
   </main>
 
   <footer>
-    <p id="sources">Loading rules from Slippi Launcher...</p>
-    <p>Not made by Slippi. Free-day countdown inspired by <a href="https://is.slippi.ranked.today/">is.slippi.ranked.today</a>. <a href="https://github.com/zululima/slippi-ranks">Source</a></p>
+    <p><span id="sources">Loading rules from Slippi Launcher...</span> Not made by Slippi. Look and countdown after <a href="https://is.slippi.ranked.today/">is.slippi.ranked.today</a>. <a href="https://github.com/zululima/slippi-ranks">Source</a></p>
   </footer>
 </body>
 </html>

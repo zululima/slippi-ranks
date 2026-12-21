@@ -4,7 +4,7 @@ Slippi ranks is a web page, so there is nothing to install. Open https://zululim
 
 ## What it keeps
 
-When you look up a connect code, the page saves it in your browser's localStorage under the key `slippi-ranks:connect-code`, so your next visit looks it up again. It keeps nothing else and sets no cookie. A link with `?code=abcd-123` in its address opens that player's rank without saving the code. **Forget it** on the page removes the code, and so does clearing the site's data in your browser.
+When you look up a connect code, the page saves it in your browser's localStorage under the key `slippi-ranks:connect-code`, so your next visit looks it up again. It keeps nothing else and sets no cookie. A link with `?code=abcd-123` in its address opens that player's rank without saving the code. **forget it** on the page removes the code, and so does clearing the site's data in your browser.
 
 ## What it reads
 
