@@ -194,8 +194,8 @@ function showDayInTab(active) {
   if (active === shownActive) return;
   shownActive = active;
   document.title = active
-    ? `${YES_MARK} YES: Slippi ranked is free to play right now`
-    : `${NO_MARK} NO: Slippi ranked is not free to play yet`;
+    ? "YES: Slippi ranked is free to play right now"
+    : "NO: Slippi ranked is not free to play yet";
   document.querySelector("link[rel~='icon']").href = emojiIcon(active ? YES_MARK : NO_MARK);
 }
 
