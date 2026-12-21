@@ -162,7 +162,11 @@ function renderThresholds(rules, current) {
     ));
   }
   $("tiers").tBodies[0].replaceChildren(...rows.reverse());
-  $("thr-note").textContent = `The minimum rating for each rank. A rank shows after ${rules.setsRequired} ranked sets.`;
+  $("thr-note").textContent = `the minimum rating for each rank. a rank shows after ${rules.setsRequired} ranked sets.`;
+}
+
+function plural(n, noun) {
+  return `${n} ${noun}${n === 1 ? "" : "s"}`;
 }
 
 function duration(ms) {
@@ -170,11 +174,29 @@ function duration(ms) {
   const d = Math.floor(mins / 1440);
   const h = Math.floor((mins % 1440) / 60);
   const m = mins % 60;
-  const parts = [];
-  if (d) parts.push(`${d} d`);
-  if (d || h) parts.push(`${h} h`);
-  parts.push(`${m} min`);
-  return parts.join(" ");
+  if (!d && !h && !m) return "seconds";
+  if (!d && !h) return plural(m, "minute");
+  if (!d) return `${plural(h, "hour")} and ${plural(m, "minute")}`;
+  return `${plural(d, "day")}, ${plural(h, "hour")} and ${plural(m, "minute")}`;
+}
+
+const YES_MARK = "✅️";
+const NO_MARK = "❌️";
+
+function emojiIcon(mark) {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y=".9em" font-size="90">${mark}</text></svg>`;
+  return `data:image/svg+xml,${encodeURIComponent(svg)}`;
+}
+
+let shownActive = null;
+
+function showDayInTab(active) {
+  if (active === shownActive) return;
+  shownActive = active;
+  document.title = active
+    ? `${YES_MARK} YES: Slippi ranked is free to play right now`
+    : `${NO_MARK} NO: Slippi ranked is not free to play yet`;
+  document.querySelector("link[rel~='icon']").href = emojiIcon(active ? YES_MARK : NO_MARK);
 }
 
 function rankedDay(rules, now) {
@@ -188,20 +210,20 @@ function rankedDay(rules, now) {
 function renderDay(rules) {
   const now = Date.now();
   const day = rankedDay(rules, now);
-  const answer = $("day-answer");
-  answer.textContent = day.active ? "Yes" : "No";
-  answer.className = `answer ${day.active ? "yes" : "no"}`;
-  document.title = day.active ? "Yes, ranked is free now | Slippi ranks" : "No, ranked is not free now | Slippi ranks";
+  $("day-answer").textContent = day.active ? "YES" : "NO";
+  showDayInTab(day.active);
   $("day-countdown").textContent = day.active
-    ? `Ends in ${duration(day.end - now)}, ${dateFmt.format(day.end)}`
-    : `Starts in ${duration(day.start - now)}, ${dateFmt.format(day.start)}`;
+    ? `you have ${duration(day.end - now)} left to grind!`
+    : `you gotta wait ${duration(day.start - now)}`;
   const period = rules.dayPeriod * MS_PER_DAY;
   const firstNext = day.active ? day.start + period : day.start;
   const next = [0, 1, 2, 3].map((i) => firstNext + i * period);
-  $("day-next").replaceChildren(...next.map((t) => el("li", { textContent: dateFmt.format(t) })));
+  const items = next.map((t) => el("li", { textContent: dateFmt.format(t) }));
+  if (day.active) items.unshift(el("li", { textContent: `now, until ${dateFmt.format(day.end)}` }));
+  $("day-next").replaceChildren(...items);
   const hour = new Date(rules.dayOffset).toISOString().slice(11, 16);
   const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-  $("day-note").textContent = `Every ${rules.dayPeriod} days ranked is open to everyone for 24 hours from ${hour} UTC. Subscribers can play ranked any day. Times are in ${zone}.`;
+  $("day-note").textContent = `every ${rules.dayPeriod} days ranked is free for everyone for 24 hours from ${hour} UTC, and subscribers can play it any day. times are in ${zone}.`;
 }
 
 function normaliseCode(text) {
@@ -266,30 +288,31 @@ function renderPlayer(rules, user) {
 
   const rows = [];
   const row = (label, ...value) => rows.push(el("dt", { textContent: label }), el("dd", {}, ...value));
-  if (rating !== null && sets) row("Rating", fmt2(rating));
-  if (key === "PENDING") row("Sets", `${sets} of ${rules.setsRequired} played for a rank`);
+  if (rating !== null && sets) row("rating", fmt2(rating));
+  if (key === "PENDING") row("sets", `${sets} of ${rules.setsRequired} played for a rank`);
   if (key !== "NONE" && key !== "PENDING") {
     const next = rules.thresholds.filter((t) => !t.placement && t.min > rating).at(-1);
     const gm = rules.thresholds.find((t) => t.placement);
-    if (next) row("Next rank", `${rankName(next.key)} at ${fmt2(next.min)}, ${fmt2(next.min - rating)} to go`);
-    else if (gm && key !== gm.key) row("Next rank", `${rankName(gm.key)} needs a daily leaderboard placement`);
-    row("Sets", `${p.wins || 0} won, ${p.losses || 0} lost`);
+    if (next) row("next rank", `${rankName(next.key)} at ${fmt2(next.min)}, ${fmt2(next.min - rating)} to go`);
+    else if (gm && key !== gm.key) row("next rank", `${rankName(gm.key)} needs a daily leaderboard placement`);
+    row("sets", `${p.wins || 0} won, ${p.losses || 0} lost`);
   }
-  if (typeof p.mmr === "number") row("Matchmaking rating", Math.round(p.mmr).toString());
+  if (typeof p.mmr === "number") row("matchmaking rating", Math.round(p.mmr).toString());
   const places = [];
   if (p.dailyGlobalPlacement) places.push(`${ordinal(p.dailyGlobalPlacement)} global`);
   if (p.dailyRegionalPlacement) places.push(`${ordinal(p.dailyRegionalPlacement)} regional`);
-  if (places.length) row("Placement today", places.join(", "));
-  if (p.season && p.season.name) row("Season", p.season.name);
+  if (places.length) row("placement today", places.join(", "));
+  if (p.season && p.season.name) row("season", p.season.name);
   const level = user.activeSubscription ? user.activeSubscription.level : "NONE";
-  row("Ranked access", level && level !== "NONE" ? "subscriber, any day" : "free ranked days only");
+  row("ranked access", level && level !== "NONE" ? "subscriber, any day" : "free ranked days only");
 
   const title = key === "NONE" ? "No ranked sets this season" : key === "PENDING" ? "Rank pending" : rankName(key);
   $("me-result").replaceChildren(
-    el("p", { className: "player" }, el("strong", { textContent: user.displayName || code }), " ", el("span", { className: "code", textContent: code })),
+    el("p", { className: "player" },
+      el("strong", { textContent: user.displayName || code }), " ", el("span", { className: "code", textContent: code }), " ",
+      el("a", { href: `https://slippi.gg/user/${slug(code)}`, textContent: "profile on slippi.gg" })),
     el("p", { className: "rank" }, el("span", { className: "swatch big", style: `background:${rankColour(key)}` }), title),
     el("dl", {}, ...rows),
-    el("p", {}, el("a", { href: `https://slippi.gg/user/${slug(code)}`, textContent: "Profile on slippi.gg" })),
   );
   return key;
 }
@@ -318,7 +341,7 @@ async function main() {
   renderSources(rules);
   renderThresholds(rules, null);
   renderDay(rules);
-  setInterval(() => renderDay(rules), 15000);
+  setInterval(() => renderDay(rules), 1000);
 
   const input = $("code");
   $("lookup").addEventListener("submit", (event) => {
